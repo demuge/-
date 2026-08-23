@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#09090b">
+<title>AI Assistant</title>
+<style>
+:root{
+  --accent:#ff3f9d; --accent2:#ff79bd; --bg:#070709; --panel:#111114;
+  --panel2:#17171b; --text:#f7f7fa; --muted:#9a9aa5; --line:#292930;
+  --shadow:rgba(255,63,157,.25);
+}
+*{box-sizing:border-box} html,body{margin:0;min-height:100%;background:radial-gradient(circle at 50% -10%,rgba(255,63,157,.12),transparent 35%),var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+body{padding-bottom:92px;overflow-x:hidden}
+button{font:inherit;color:inherit;border:0;cursor:pointer}
+.app{width:min(100%,560px);margin:auto;padding:18px 16px 18px}
+.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px}
+.brand{display:flex;align-items:center;gap:11px}
+.logo{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#29292e,#08080a);border:1px solid #3a3a42;box-shadow:inset 1px 1px 3px #5555,0 8px 24px #000;display:grid;place-items:center;color:var(--accent);font-weight:900}
+.title{font-size:18px;font-weight:800}.sub{font-size:12px;color:var(--muted);margin-top:2px}
+.icon-btn{width:42px;height:42px;border-radius:13px;background:linear-gradient(145deg,#1d1d21,#0b0b0d);border:1px solid var(--line);box-shadow:inset 1px 1px 2px #fff1,0 6px 18px #0008;display:grid;place-items:center;transition:.18s}
+.icon-btn:active,.nav-btn:active,.action:active{transform:scale(.95)}
+.profile{position:relative;overflow:hidden;padding:19px;border:1px solid #303038;border-radius:22px;background:linear-gradient(145deg,#1b1b20,#0d0d10);box-shadow:inset 1px 1px 3px #fff2,0 16px 35px #0008;margin-bottom:14px}
+.profile:after{content:"";position:absolute;inset:-60px auto auto 55%;width:170px;height:170px;background:var(--accent);opacity:.11;filter:blur(50px);border-radius:50%}
+.profile-row{display:flex;align-items:center;gap:14px;position:relative;z-index:1}
+.avatar{width:64px;height:64px;border-radius:20px;display:grid;place-items:center;background:linear-gradient(145deg,#36363d,#0a0a0c);border:1px solid #46464e;color:var(--accent);font-size:24px;font-weight:900;overflow:hidden;box-shadow:inset 1px 1px 3px #fff2}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.name{font-size:21px;font-weight:850}.handle{color:var(--muted);font-size:13px;margin-top:3px}
+.badge{margin-left:auto;padding:7px 10px;border-radius:999px;background:#101013;border:1px solid #33333a;color:var(--accent);font-size:11px;font-weight:800}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:16px;position:relative;z-index:1}
+.stat{padding:12px 10px;border-radius:15px;background:#0d0d10;border:1px solid #28282e;text-align:center}
+.stat b{display:block;font-size:18px}.stat span{font-size:10px;color:var(--muted)}
+.section-title{display:flex;justify-content:space-between;align-items:center;margin:20px 2px 10px;font-weight:800}
+.link{font-size:12px;color:var(--accent);background:none}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.action{min-height:94px;padding:15px;text-align:left;border-radius:18px;background:linear-gradient(145deg,#1a1a1e,#0c0c0f);border:1px solid #2e2e35;box-shadow:inset 1px 1px 2px #fff2,0 10px 24px #0007;transition:.18s;position:relative;overflow:hidden}
+.action:before{content:"";position:absolute;width:90px;height:90px;right:-30px;top:-35px;border-radius:50%;background:var(--accent);opacity:.08;filter:blur(20px)}
+.action .ico{font-size:22px;margin-bottom:10px}.action b{display:block;font-size:14px}.action span{font-size:11px;color:var(--muted)}
+.chat{display:flex;gap:12px;align-items:center;padding:13px;border-radius:17px;background:linear-gradient(145deg,#17171b,#0d0d10);border:1px solid #292930;margin-bottom:9px}
+.chat-avatar{width:43px;height:43px;border-radius:14px;background:#24242a;display:grid;place-items:center;color:var(--accent);font-weight:800}
+.chat-main{min-width:0;flex:1}.chat-main b{font-size:13px}.chat-main p{margin:4px 0 0;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.time{font-size:10px;color:#777780}
+.page{display:none}.page.active{display:block}
+.settings-card{padding:15px;border-radius:18px;background:linear-gradient(145deg,#18181c,#0d0d10);border:1px solid #2b2b32;margin-bottom:10px}
+.setting{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #25252b}.setting:last-child{border-bottom:0}
+.setting small{display:block;color:var(--muted);margin-top:3px}
+.toggle{width:47px;height:27px;border-radius:20px;background:#29292f;border:1px solid #3a3a42;padding:3px;transition:.2s}.toggle i{display:block;width:19px;height:19px;border-radius:50%;background:#888;transition:.2s}.toggle.on{background:var(--accent);box-shadow:0 0 18px var(--shadow)}.toggle.on i{transform:translateX(19px);background:#fff}
+.colors{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.swatch{width:32px;height:32px;border-radius:50%;border:2px solid #ffffff22;box-shadow:0 0 0 2px transparent;transition:.15s}.swatch.selected{box-shadow:0 0 0 2px #fff,0 0 18px currentColor}
+.empty{text-align:center;padding:35px 20px;color:var(--muted);border:1px dashed #303039;border-radius:18px}
+.nav-wrap{position:fixed;left:0;right:0;bottom:0;padding:9px 12px calc(9px + env(safe-area-inset-bottom));z-index:20;background:linear-gradient(to top,rgba(7,7,9,.98),rgba(7,7,9,.82),transparent)}
+.nav{width:min(100%,560px);margin:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:7px;padding:7px;border-radius:23px;background:linear-gradient(145deg,#1c1c21,#0b0b0d);border:1px solid #34343b;box-shadow:0 10px 35px #000b,inset 1px 1px 2px #fff2}
+.nav-btn{min-height:57px;border-radius:17px;background:transparent;color:#85858e;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:10px;font-weight:700;transition:.2s;position:relative}
+.nav-btn .nicon{font-size:20px}.nav-btn.active{color:var(--accent);background:linear-gradient(145deg,#292027,#151116);box-shadow:inset 0 0 18px var(--shadow),0 0 15px rgba(255,63,157,.08)}.nav-btn.active:after{content:"";position:absolute;bottom:4px;width:22px;height:2px;border-radius:3px;background:var(--accent);box-shadow:0 0 9px var(--accent)}
+.toast{position:fixed;left:50%;bottom:96px;transform:translate(-50%,15px);opacity:0;pointer-events:none;padding:10px 15px;border-radius:12px;background:#1b1b20;border:1px solid #3a3a42;box-shadow:0 10px 30px #000;color:#fff;font-size:12px;transition:.22s;z-index:30}.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:520px){.app{padding-top:28px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div class="brand"><div class="logo">AI</div><div><div class="title">AI Assistant</div><div class="sub">Персональный помощник</div></div></div>
+    <button class="icon-btn" onclick="openPage('settings')" aria-label="Настройки">⚙️</button>
+  </div>
+
+  <main id="home" class="page active">
+    <section class="profile">
+      <div class="profile-row">
+        <div class="avatar" id="avatar">AI</div>
+        <div><div class="name" id="userName">Загрузка…</div><div class="handle" id="userHandle">@telegram</div></div>
+        <div class="badge">● ONLINE</div>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="messages">0</b><span>сообщений</span></div>
+        <div class="stat"><b id="replies">0</b><span>ответов AI</span></div>
+        <div class="stat"><b id="chats">0</b><span>чатов</span></div>
+      </div>
+    </section>
+
+    <div class="section-title"><span>Быстрый доступ</span></div>
+    <div class="grid">
+      <button class="action" onclick="openPage('chats')"><div class="ico">💬</div><b>Мои чаты</b><span>История разговоров</span></button>
+      <button class="action" onclick="openPage('stats')"><div class="ico">📊</div><b>Статистика</b><span>Твоя активность</span></button>
+      <button class="action" onclick="openPage('settings')"><div class="ico">🎨</div><b>Оформление</b><span>Цвет и интерфейс</span></button>
+      <button class="action" onclick="toast('AI будет подключён на следующем этапе')"><div class="ico">✨</div><b>AI Assistant</b><span>Новый диалог</span></button>
+    </div>
+
+    <div class="section-title"><span>Последние чаты</span><button class="link" onclick="openPage('chats')">Все</button></div>
+    <div id="recent"></div>
+  </main>
+
+  <section id="chats" class="page">
+    <div class="section-title"><span>Мои чаты</span><button class="link" onclick="toast('Создание чата подключим к AI')">+ Новый</button></div>
+    <div id="chatList"></div>
+  </section>
+
+  <section id="stats" class="page">
+    <div class="section-title"><span>Статистика</span></div>
+    <div class="settings-card">
+      <div class="setting"><div><b>Отправлено сообщений</b><small>Только твоя активность</small></div><strong id="statsMessages">0</strong></div>
+      <div class="setting"><div><b>Ответов AI</b><small>Ответы ассистента</small></div><strong id="statsReplies">0</strong></div>
+      <div class="setting"><div><b>Активных чатов</b><small>Личная история</small></div><strong id="statsChats">0</strong></div>
+    </div>
+    <div class="empty">Настоящая статистика Telegram будет считаться после подключения backend и бота.</div>
+  </section>
+
+  <section id="settings" class="page">
+    <div class="section-title"><span>Настройки</span></div>
+    <div class="settings-card">
+      <div class="setting"><div><b>Уведомления</b><small>Уведомлять о новых ответах</small></div><button class="toggle on" id="notifications" onclick="toggle(this)"><i></i></button></div>
+      <div class="setting"><div><b>Анимации</b><small>Плавные эффекты интерфейса</small></div><button class="toggle on" id="animations" onclick="toggle(this)"><i></i></button></div>
+      <div class="setting"><div><b>Вибрация</b><small>Отклик при нажатии</small></div><button class="toggle" id="vibration" onclick="toggle(this)"><i></i></button></div>
+    </div>
+    <div class="settings-card">
+      <b>Цвет интерфейса</b><small style="color:var(--muted);display:block;margin-top:4px">Выбери свой металлический акцент</small>
+      <div class="colors">
+        <button class="swatch selected" style="background:#ff3f9d;color:#ff3f9d" data-color="#ff3f9d" onclick="setColor(this)"></button>
+        <button class="swatch" style="background:#9b5cff;color:#9b5cff" data-color="#9b5cff" onclick="setColor(this)"></button>
+        <button class="swatch" style="background:#3b82ff;color:#3b82ff" data-color="#3b82ff" onclick="setColor(this)"></button>
+        <button class="swatch" style="background:#ff3b45;color:#ff3b45" data-color="#ff3b45" onclick="setColor(this)"></button>
+        <button class="swatch" style="background:#31d07c;color:#31d07c" data-color="#31d07c" onclick="setColor(this)"></button>
+      </div>
+    </div>
+    <div class="settings-card">
+      <div class="setting"><div><b>Профиль Telegram</b><small id="profileSource">Определяется автоматически</small></div><span>✓</span></div>
+    </div>
+  </section>
+</div>
+
+<div class="nav-wrap">
+  <nav class="nav">
+    <button class="nav-btn active" data-page="home" onclick="openPage('home')"><span class="nicon">⌂</span>Главная</button>
+    <button class="nav-btn" data-page="chats" onclick="openPage('chats')"><span class="nicon">◈</span>Чаты</button>
+    <button class="nav-btn" data-page="stats" onclick="openPage('stats')"><span class="nicon">◌</span>Статистика</button>
+    <button class="nav-btn" data-page="settings" onclick="openPage('settings')"><span class="nicon">⚙</span>Настройки</button>
+  </nav>
+</div>
+<div id="toast" class="toast"></div>
+
+<script>
+const tg = window.Telegram?.WebApp;
+const storeKey='ai_assistant_profile_v2';
+let state=JSON.parse(localStorage.getItem(storeKey)||'null')||{messages:0,replies:0,chats:0,color:'#ff3f9d',notifications:true,animations:true,vibration:false};
+
+function save(){localStorage.setItem(storeKey,JSON.stringify(state));}
+function toast(text){const el=document.getElementById('toast');el.textContent=text;el.classList.add('show');clearTimeout(window.__toast);window.__toast=setTimeout(()=>el.classList.remove('show'),1900)}
+function openPage(id){
+ document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+ document.querySelectorAll('.nav-btn').forEach(b=>b.classList.toggle('active',b.dataset.page===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+}
+function toggle(el){
+ el.classList.toggle('on');
+ const id=el.id; state[{notifications:'notifications',animations:'animations',vibration:'vibration'}[id]]=el.classList.contains('on'); save();
+ if(state.vibration && navigator.vibrate) navigator.vibrate(12);
+}
+function setColor(el){
+ document.querySelectorAll('.swatch').forEach(s=>s.classList.remove('selected'));el.classList.add('selected');
+ state.color=el.dataset.color;document.documentElement.style.setProperty('--accent',state.color);
+ document.documentElement.style.setProperty('--accent2',state.color);document.documentElement.style.setProperty('--shadow',state.color+'55');save();toast('Цвет сохранён');
+}
+function initials(name){return (name||'AI').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()||'AI'}
+function applyUser(){
+ let u=tg?.initDataUnsafe?.user;
+ if(u){
+   const full=[u.first_name,u.last_name].filter(Boolean).join(' ');
+   document.getElementById('userName').textContent=full||u.username||'Пользователь';
+   document.getElementById('userHandle').textContent=u.username?'@'+u.username:'Telegram user';
+   document.getElementById('profileSource').textContent='Профиль получен из Telegram';
+   if(u.photo_url){document.getElementById('avatar').innerHTML='<img alt="" src="'+u.photo_url+'">'}
+   else document.getElementById('avatar').textContent=initials(full||u.username);
+ }else{
+   document.getElementById('userName').textContent='Гость';
+   document.getElementById('userHandle').textContent='Открой Mini App из Telegram';
+   document.getElementById('profileSource').textContent='Telegram WebApp API пока недоступен';
+   document.getElementById('avatar').textContent='AI';
+ }
+}
+function render(){
+ document.documentElement.style.setProperty('--accent',state.color);
+ document.documentElement.style.setProperty('--accent2',state.color);
+ document.documentElement.style.setProperty('--shadow',state.color+'55');
+ ['messages','replies','chats','statsMessages','statsReplies','statsChats'].forEach(id=>{
+   const map={messages:state.messages,replies:state.replies,chats:state.chats,statsMessages:state.messages,statsReplies:state.replies,statsChats:state.chats};
+   document.getElementById(id).textContent=map[id]??0;
+ });
+ document.getElementById('notifications').classList.toggle('on',state.notifications);
+ document.getElementById('animations').classList.toggle('on',state.animations);
+ document.getElementById('vibration').classList.toggle('on',state.vibration);
+ document.querySelectorAll('.swatch').forEach(s=>s.classList.toggle('selected',s.dataset.color===state.color));
+ const recent=document.getElementById('recent'), list=document.getElementById('chatList');
+ const chats=state.localChats||[];
+ if(!chats.length){
+   const empty='<div class="empty">Пока нет локальной истории.<br>После подключения backend здесь появятся твои реальные чаты.</div>';
+   recent.innerHTML=empty;list.innerHTML=empty;
+ }else{
+   const items=chats.map(c=>`<div class="chat"><div class="chat-avatar">${initials(c.title)}</div><div class="chat-main"><b>${escapeHtml(c.title)}</b><p>${escapeHtml(c.last||'Новый чат')}</p></div><span class="time">${escapeHtml(c.time||'')}</span></div>`).join('');
+   recent.innerHTML=items;list.innerHTML=items;
+ }
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]))}
+function boot(){
+ if(tg){tg.ready();tg.expand(); if(tg.setHeaderColor)tg.setHeaderColor('#070709'); if(tg.setBackgroundColor)tg.setBackgroundColor('#070709')}
+ applyUser();render();
+}
+boot();
+</script>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<script>setTimeout(()=>{if(window.Telegram?.WebApp){window.Telegram.WebApp.ready();applyUser();}},50);</script>
+</body>
+</html>
